@@ -11,9 +11,9 @@ Nombre: Daniel Cañete López   Fecha: 08/12/2026
 
 | Nº | Dónde (archivo y función) | Qué pasa | Cómo lo detecté (test, revisión) | Corrección |
 |----|---------------------------|----------|----------------------------------|------------|
-| 1  |                           |          |                                  |            |
-| 2  |                           |          |                                  |            |
-| 3  |                           |          |                                  |            |
+| 1  | `notas.py`, función `media` (línea 10) | Al pasar una lista vacía lanza `ZeroDivisionError` en lugar de `ValueError`. | Test (`test_media_lista_vacia_lanza_value_error`) y revisión con OpenCode. | Validar `if not notas: raise ValueError(...)` antes de realizar la división. |
+| 2  | `notas.py`, función `califica` (línea 28) | El valor límite `5` devuelve `"Insuficiente"` en lugar de `"Suficiente"` por usar `nota > 5`. | Test (`test_califica_devuelve_calificacion_segun_especificacion[5-Suficiente]`) y revisión con OpenCode. | Cambiar la condición a `if nota >= 5:` para incluir el límite inferior. |
+| 3  | `notas.py`, función `buscar_alumno` (líneas 48-49) | Vulnerabilidad de inyección SQL al concatenar directamente la variable `nombre` en la consulta mediante f-string. | Test (`test_buscar_alumno_no_permite_inyeccion_sql`) y revisión con OpenCode. | Sustituir la concatenación por una consulta parametrizada (`WHERE nombre = ?` con `(nombre,)`). 
 
 ## 3. Automatización (CE c)
 - Comando(s) creado(s) en `.opencode/commands/`: ____________________

@@ -1,0 +1,52 @@
+warning: in the working copy of 'INFORME.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'notas.py', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/INFORME.md b/INFORME.md[m
+[1mindex afa5486..fb31a26 100644[m
+[1m--- a/INFORME.md[m
+[1m+++ b/INFORME.md[m
+[36m@@ -11,9 +11,9 @@[m [mNombre: Daniel Cañete López   Fecha: 08/12/2026[m
+ [m
+ | Nº | Dónde (archivo y función) | Qué pasa | Cómo lo detecté (test, revisión) | Corrección |[m
+ |----|---------------------------|----------|----------------------------------|------------|[m
+[31m-| 1  |                           |          |                                  |            |[m
+[31m-| 2  |                           |          |                                  |            |[m
+[31m-| 3  |                           |          |                                  |            |[m
+[32m+[m[32m| 1  | `notas.py`, función `media` (línea 10) | Al pasar una lista vacía lanza `ZeroDivisionError` en lugar de `ValueError`. | Test (`test_media_lista_vacia_lanza_value_error`) y revisión con OpenCode. | Validar `if not notas: raise ValueError(...)` antes de realizar la división. |[m
+[32m+[m[32m| 2  | `notas.py`, función `califica` (línea 28) | El valor límite `5` devuelve `"Insuficiente"` en lugar de `"Suficiente"` por usar `nota > 5`. | Test (`test_califica_devuelve_calificacion_segun_especificacion[5-Suficiente]`) y revisión con OpenCode. | Cambiar la condición a `if nota >= 5:` para incluir el límite inferior. |[m
+[32m+[m[32m| 3  | `notas.py`, función `buscar_alumno` (líneas 48-49) | Vulnerabilidad de inyección SQL al concatenar directamente la variable `nombre` en la consulta mediante f-string. | Test (`test_buscar_alumno_no_permite_inyeccion_sql`) y revisión con OpenCode. | Sustituir la concatenación por una consulta parametrizada (`WHERE nombre = ?` con `(nombre,)`).[m[41m [m
+ [m
+ ## 3. Automatización (CE c)[m
+ - Comando(s) creado(s) en `.opencode/commands/`: ____________________[m
+[1mdiff --git a/__pycache__/notas.cpython-315.pyc b/__pycache__/notas.cpython-315.pyc[m
+[1mindex 2815774..171ba9b 100644[m
+Binary files a/__pycache__/notas.cpython-315.pyc and b/__pycache__/notas.cpython-315.pyc differ
+[1mdiff --git a/notas.py b/notas.py[m
+[1mindex 2b085e6..340ed77 100644[m
+[1m--- a/notas.py[m
+[1m+++ b/notas.py[m
+[36m@@ -7,6 +7,8 @@[m [mdef media(notas):[m
+ [m
+     Si la lista está vacía lanza ValueError.[m
+     """[m
+[32m+[m[32m    if not notas:[m
+[32m+[m[32m        raise ValueError("La lista de notas no puede estar vacía")[m
+     return round(sum(notas) / len(notas), 2)[m
+ [m
+ [m
+[36m@@ -25,7 +27,7 @@[m [mdef califica(nota):[m
+         return "Notable"[m
+     if nota >= 6:[m
+         return "Bien"[m
+[31m-    if nota > 5:[m
+[32m+[m[32m    if nota >= 5:[m
+         return "Suficiente"[m
+     return "Insuficiente"[m
+ [m
+[36m@@ -45,5 +47,5 @@[m [mdef anadir_alumno(con, nombre, nota):[m
+ [m
+ def buscar_alumno(con, nombre):[m
+     """Devuelve las filas (id, nombre, nota) de los alumnos con ese nombre exacto."""[m
+[31m-    consulta = f"SELECT id, nombre, nota FROM alumnos WHERE nombre = '{nombre}'"[m
+[31m-    return con.execute(consulta).fetchall()[m
+[32m+[m[32m    consulta = "SELECT id, nombre, nota FROM alumnos WHERE nombre = ?"[m
+[32m+[m[32m    return con.execute(consulta, (nombre,)).fetchall()[m
